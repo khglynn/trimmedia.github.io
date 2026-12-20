@@ -6,14 +6,23 @@
 	<title>{% if page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}</title>
 	<meta name="description" content="{% if page.excerpt %}{{ page.excerpt | strip_html | strip_newlines | truncate: 160 }}{% else %}{{ site.description }}{% endif %}">
 
-	<link rel="apple-touch-icon" sizes="57x57" href="assets/img/favicon/apple-icon-57x57.png"> <link rel="apple-touch-icon" sizes="60x60" href="assets/img/favicon/apple-icon-60x60.png"> 
-	<link rel="apple-touch-icon" sizes="72x72" href="assets/img/favicon/apple-icon-72x72.png"> <link rel="apple-touch-icon" sizes="76x76" href="assets/img/favicon/apple-icon-76x76.png"> 
-	<link rel="apple-touch-icon" sizes="114x114" href="assets/img/favicon/apple-icon-114x114.png"> 
-	<link rel="apple-touch-icon" sizes="120x120" href="assets/img/favicon/apple-icon-120x120.png"> 
-	<link rel="apple-touch-icon" sizes="144x144" href="assets/img/favicon/apple-icon-144x144.png"> 
-	<link rel="apple-touch-icon" sizes="152x152" href="assets/img/favicon/apple-icon-152x152.png"> 
-	<link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon/apple-icon-180x180.png"> 
-	<link rel="icon" type="image/png" sizes="192x192"  href="assets/img/favicon/android-icon-192x192.png"> <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon/favicon-32x32.png"> <link rel="icon" type="image/png" sizes="96x96" href="assets/img/favicon/favicon-96x96.png"> <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon/favicon-16x16.png"> <link rel="manifest" href="assets/img/favicon/manifest.json"> <meta name="msapplication-TileColor" content="#ffffff"> <meta name="msapplication-TileImage" content="assets/img/favicon/ms-icon-144x144.png"> <meta name="theme-color" content="#ffffff">
+	{% capture share_title %}{% if page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}{% endcapture %}
+	{% capture share_text %}{% if page.excerpt %}{{ page.excerpt | strip_html | strip_newlines | truncate: 160 }}{% else %}{{ site.description }}{% endif %}{% endcapture %}
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="Trimm">
+	<meta property="og:title" content="{{ share_title | strip | escape }}">
+	<meta property="og:description" content="{{ share_text | strip | escape }}">
+	<meta property="og:url" content="{{ page.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}">
+	<meta property="og:image" content="{{ "/assets/img/og.jpg" | prepend: site.baseurl | prepend: site.url }}">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="Trimm's bow tie. Your design studio should be your partner.">
+	<meta name="twitter:card" content="summary_large_image">
+
+	<link rel="icon" type="image/svg+xml" href="{{ "/assets/img/favicon/favicon.svg" | prepend: site.baseurl }}">
+	<link rel="icon" type="image/png" sizes="96x96" href="{{ "/assets/img/favicon/favicon-96.png" | prepend: site.baseurl }}">
+	<link rel="apple-touch-icon" href="{{ "/assets/img/favicon/apple-touch-icon.png" | prepend: site.baseurl }}">
+	<meta name="theme-color" content="#ffffff">
 
 	<link rel="stylesheet" href="{{ "/css/main.min.css" | prepend: site.baseurl }}">
 	<script async src="{{ "/js/site.js" | prepend: site.baseurl }}"></script>
