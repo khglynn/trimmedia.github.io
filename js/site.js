@@ -12,7 +12,8 @@ window.addEventListener('load',function(){
 	form.addEventListener('submit', function(event) {
 	  event.preventDefault();
 	  var field = function(id) { return form.querySelector('#' + id).value.trim(); };
-	  var body = field('info') + '\n\n' + field('name') + '\n' + field('phone') + '\n' + field('email');
+	  var from = [field('name'), field('phone'), field('email')].filter(Boolean).join('\n'); // no blank line for a skipped box
+	  var body = field('info') + '\n\n' + from;
 	  window.location.href = 'mailto:kevin@trimm.co'
 	    + '?subject=' + encodeURIComponent('Hello from trimm.co')
 	    + '&body=' + encodeURIComponent(body.trim().replace(/\n/g, '\r\n')); // RFC 6068 wants CRLF

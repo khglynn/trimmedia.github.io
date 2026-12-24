@@ -3,7 +3,7 @@ Components
 */
 
 body.flourish{
-	background: url("../assets/img/glasses.png");
+	background: url("../assets/img/glasses.webp");
 	background-repeat: no-repeat;
 	background-size: 300px;
 	background-position: 100% -2.5%;
@@ -239,7 +239,7 @@ body.flourish{
 		margin-top: $spacing-unit / 4;
 		padding: .75em;
 		border-radius: $border-radius;
-		font-size: inherit;
+		font-size: max(16px, 1em); // under 16px, an iPhone zooms the page in when a box is tapped
 		background-color: #e6e6e6;
 		border: 2px solid transparent;
 		transition: .3s ease;
@@ -262,6 +262,10 @@ body.flourish{
 			&:hover,:active{
 				background: $primary-color;
 				color: $bg-color;
+			}
+			&:focus-visible{
+				outline: 2px solid $secondary-color;
+				outline-offset: 4px;
 			}
 		}
 	}
