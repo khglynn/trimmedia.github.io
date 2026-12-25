@@ -18,7 +18,13 @@ window.addEventListener('load',function(){
 	said.style.cssText = 'text-align:center;font-weight:lighter';
 	form.appendChild(said);
 
+	// Nobody can change a note while it's being sent, or the change would be cleared along with it.
+	function hold(on) {
+	  form.querySelectorAll('input:not([type=submit]), textarea').forEach(function(box) { box.readOnly = on; });
+	}
+
 	function say(words, link) {
+	  said.style.marginTop = '1.25rem';
 	  said.textContent = words;
 	  if (link) {
 	    var a = document.createElement('a');
@@ -34,7 +40,7 @@ window.addEventListener('load',function(){
 	function ask() {
 	  if (!asked) asked = fetch(SENDER, { cache: 'no-store', signal: AbortSignal.timeout(12000) })
 	    .then(function(r) { return r.json(); })
-	    .then(function(a) { ticket = a.ticket || ''; })
+	    .then(function(a) { ticket = a.ticket || ''; if (!ticket) asked = null; })
 	    .catch(function() { asked = null; });
 	  return asked;
 	}
@@ -74,9 +80,11 @@ window.addEventListener('load',function(){
 	    noteId = Array.from(crypto.getRandomValues(new Uint8Array(12)), function(b) { return b.toString(16).padStart(2, '0'); }).join('');
 	  }
 	  sending = true;
+	  hold(true);
 	  say('On its way\u2026');
 	  var ok = await send(Object.assign({ id: noteId }, note)).catch(function() { return false; });
 	  sending = false;
+	  hold(false);
 	  if (ok) {
 	    lastNote = '';
 	    form.reset();
