@@ -7,16 +7,86 @@ window.addEventListener('load',function(){
 	var previews = list.querySelectorAll(".preview");
 	var didScroll = false;
 
-	// No form backend: open the visitor's mail app with the fields filled in.
+	// A note goes to Kevin through the sender on kevinhg.com. It only says thanks once the note is safe.
+	// Until then the words stay in the form, and if it doesn't go, his address is there with the note already written in it.
 	// The form's own mailto action is the fallback when this script doesn't run.
-	form.addEventListener('submit', function(event) {
+	var SENDER = 'https://kevinhg.com/api/contact/send';
+	var ticket = '', asked = null, lastNote = '', noteId = '', sending = false;
+
+	var said = document.createElement('p');
+	said.setAttribute('role', 'status');
+	said.style.cssText = 'text-align:center;font-weight:lighter';
+	form.appendChild(said);
+
+	function say(words, link) {
+	  said.textContent = words;
+	  if (link) {
+	    var a = document.createElement('a');
+	    a.className = 'cta';
+	    a.href = link;
+	    a.textContent = 'kevin@trimm.co';
+	    said.appendChild(a);
+	  }
+	  said.scrollIntoView({ block: 'nearest' });
+	}
+
+	// The sender wants to know that somebody opened the form a moment ago, so ask as soon as they touch it.
+	function ask() {
+	  if (!asked) asked = fetch(SENDER, { cache: 'no-store', signal: AbortSignal.timeout(12000) })
+	    .then(function(r) { return r.json(); })
+	    .then(function(a) { ticket = a.ticket || ''; })
+	    .catch(function() { asked = null; });
+	  return asked;
+	}
+	form.addEventListener('focusin', ask, { once: true });
+
+	async function send(note) {
+	  await ask();
+	  for (var tries = 0; tries < 3; tries++) {
+	    var r = await fetch(SENDER, {
+	      method: 'POST',
+	      headers: { 'content-type': 'application/json' },
+	      body: JSON.stringify(Object.assign({ ticket: ticket }, note)),
+	      signal: AbortSignal.timeout(34000)
+	    });
+	    var a = await r.json();
+	    if (r.ok && a.ok === true) return true;
+	    if (a.why !== 'again' || !a.ticket) return false;
+	    ticket = a.ticket; // an old ticket, or one from this very moment: wait and use the new one
+	    await new Promise(function(done) { setTimeout(done, 1700); });
+	  }
+	  return false;
+	}
+
+	form.addEventListener('submit', async function(event) {
 	  event.preventDefault();
+	  if (sending) return;
 	  var field = function(id) { return form.querySelector('#' + id).value.trim(); };
-	  var from = [field('name'), field('phone'), field('email')].filter(Boolean).join('\n'); // no blank line for a skipped box
-	  var body = field('info') + '\n\n' + from;
-	  window.location.href = 'mailto:kevin@trimm.co'
+	  var note = { page: '/', message: field('info'), name: field('name'), phone: field('phone'), email: field('email') };
+	  if (!note.message) { // only spaces
+	    form.querySelector('#info').value = '';
+	    form.reportValidity();
+	    return;
+	  }
+	  // The same words keep their number, so trying again never sends them twice.
+	  if (JSON.stringify(note) !== lastNote) {
+	    lastNote = JSON.stringify(note);
+	    noteId = Array.from(crypto.getRandomValues(new Uint8Array(12)), function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+	  }
+	  sending = true;
+	  say('On its way\u2026');
+	  var ok = await send(Object.assign({ id: noteId }, note)).catch(function() { return false; });
+	  sending = false;
+	  if (ok) {
+	    lastNote = '';
+	    form.reset();
+	    say('Thanks so much for contacting us!');
+	    return;
+	  }
+	  var from = [note.name, note.phone, note.email].filter(Boolean).join('\n'); // no blank line for a skipped box
+	  say('That didn\u2019t go through. Your words are still here, so try again, or email us: ', 'mailto:kevin@trimm.co'
 	    + '?subject=' + encodeURIComponent('Hello from trimm.co')
-	    + '&body=' + encodeURIComponent(body.trim().replace(/\n/g, '\r\n')); // RFC 6068 wants CRLF
+	    + '&body=' + encodeURIComponent((note.message + '\n\n' + from).trim().replace(/\n/g, '\r\n'))); // RFC 6068 wants CRLF
 	});
 
 	function checkScroll() {
